@@ -1,0 +1,7 @@
+There are three possible technical reasons for the difference:
+
+Operator A manages its own HLR and SMSC, providing better control over message routing and delivery.
+
+Operator B depends on third-party platforms, which may introduce additional network latency and processing delays.
+
+Third-party systems may experience message queue congestion, inefficient routing and delayed delivery retries.

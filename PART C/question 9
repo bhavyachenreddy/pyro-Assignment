@@ -1,0 +1,22 @@
+SELECT
+    TIMSI,
+    TIMESTAMPDIFF(
+        SECOND,
+        MIN(CDT),
+        MAX(MDT)
+    ) AS delivery_seconds,
+
+    ROUND(
+        TIMESTAMPDIFF(
+            SECOND,
+            MIN(CDT),
+            MAX(MDT)
+        ) / 60,
+        2
+    ) AS delivery_minutes
+
+FROM OTA_REPORT
+
+GROUP BY TIMSI
+
+HAVING SUM(DLR_STATUS = 'DELIVERED') > 0;

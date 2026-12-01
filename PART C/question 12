@@ -1,0 +1,5 @@
+TIMESTAMPDIFF(SECOND) 
+provides accurate delivery time in seconds, including smaller time differences. 
+TIMESTAMPDIFF(MINUTE) returns whole-minute differences and can lose precision.
+ Therefore, seconds are preferred for accurate delivery-time calculations and 
+ slot classification.

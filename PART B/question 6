@@ -1,0 +1,14 @@
+```mermaid
+sequenceDiagram
+    participant SMSC
+    participant HLR
+    participant MSC as MSC/VLR
+    participant SIM as Handset
+
+    SMSC->>HLR: SendRoutingInfoForSM
+    HLR-->>SMSC: SRI-SM Response
+    SMSC->>MSC: MT-ForwardSM
+    MSC->>SIM: Deliver SMS
+    SIM-->>MSC: Delivery Acknowledgement
+    MSC-->>SMSC: MT-ForwardSM Response
+```

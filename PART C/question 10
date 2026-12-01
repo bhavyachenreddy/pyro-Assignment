@@ -1,0 +1,65 @@
+WITH delivery AS (
+    SELECT
+        TIMSI,
+        TIMESTAMPDIFF(
+            SECOND,
+            MIN(CDT),
+            MAX(MDT)
+        ) AS seconds
+    FROM OTA_REPORT
+    GROUP BY TIMSI
+    HAVING SUM(DLR_STATUS = 'DELIVERED') > 0
+),
+
+slots AS (
+    SELECT
+        CASE
+            WHEN seconds < 300 THEN '0-5 min'
+            WHEN seconds < 600 THEN '5-10 min'
+            WHEN seconds < 900 THEN '10-15 min'
+            WHEN seconds < 3600 THEN '15-60 min'
+            ELSE 'Over 60 min'
+        END AS slot
+    FROM delivery
+),
+
+counts AS (
+    SELECT
+        slot,
+        COUNT(*) AS total
+    FROM slots
+    GROUP BY slot
+),
+
+all_slots AS (
+    SELECT 1 AS slot_order, '0-5 min' AS slot
+    UNION ALL SELECT 2, '5-10 min'
+    UNION ALL SELECT 3, '10-15 min'
+    UNION ALL SELECT 4, '15-60 min'
+    UNION ALL SELECT 5, 'Over 60 min'
+),
+
+results AS (
+    SELECT
+        a.slot_order,
+        a.slot,
+        COALESCE(c.total, 0) AS total
+    FROM all_slots a
+    LEFT JOIN counts c ON a.slot = c.slot
+)
+
+SELECT
+    slot,
+    total,
+    ROUND(total * 100.0 / SUM(total) OVER (), 2)
+        AS percentage,
+
+    ROUND(
+        SUM(total) OVER (
+            ORDER BY slot_order
+        ) * 100.0 / SUM(total) OVER (),
+        2
+    ) AS cumulative_percentage
+
+FROM results
+ORDER BY slot_order;

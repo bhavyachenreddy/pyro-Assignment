@@ -1,0 +1,30 @@
+```mermaid
+sequenceDiagram
+    participant SIM as SIM/Handset
+    participant MSC as MSC/VLR
+    participant HLR as HLR/AuC
+    participant OTA as OTA Platform
+    participant SMSC as SMS Centre
+
+    SIM->>MSC: First Attach using TIMSI
+
+    MSC->>HLR: SendAuthenticationInfo
+    HLR-->>MSC: Authentication Response
+
+    MSC->>HLR: UpdateLocation
+    HLR->>MSC: InsertSubscriberData
+    MSC-->>SIM: Attach Accepted
+
+    OTA->>SMSC: Submit OTA Configuration SMS
+
+    SMSC->>HLR: SendRoutingInfoForSM (SRI-SM)
+    HLR-->>SMSC: SRI-SM Response
+
+    SMSC->>MSC: MT-ForwardSM
+    MSC->>SIM: Deliver OTA SMS
+
+    SIM-->>MSC: Delivery Acknowledgement
+    MSC-->>SMSC: MT-ForwardSM Response
+
+    SMSC-->>OTA: Delivery Report
+```
